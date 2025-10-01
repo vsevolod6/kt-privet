@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalStorage API</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .delete-btn {
+            color: red;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .delete-btn:hover {
+            color: darkred;
+        }
+        .controls {
+            margin: 20px 0;
+        }
+        input, button {
+            padding: 8px;
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Управление локальным хранилищем</h1>
+    
+    <div class="controls">
+        <input type="text" id="keyInput" placeholder="Ключ">
+        <input type="text" id="valueInput" placeholder="Значение">
+        <button onclick="saveItem()">Сохранить запись</button>
+        <button onclick="clearStorage()">Очистить хранилище</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Ключ</th>
+                <th>Значение</th>
+                <th>Удалить</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            <!-- Данные будут заполняться динамически -->
+        </tbody>
+    </table>
+
+    <script>
+        // ЗАДАНИЕ 1: Функция updateTable
+        function updateTable() {
+            // Очищаем таблицу
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            // Получаем данные из хранилища
+            const data = getStorageData();
+            
+            // Если данных нет, создаём строку с сообщением
+            if (Object.keys(data).length === 0) {
+                const emptyRow = document.createElement('tr');
+                emptyRow.innerHTML = '<td colspan="3" style="text-align: center;">Хранилище пусто</td>';
+                tbody.appendChild(emptyRow);
+            } else {
+                // Заполняем таблицу данными
+                for (const [key, value] of Object.entries(data)) {
+                    const row = document.createElement('tr');
+                    
+                    const keyCell = document.createElement('td');
+                    keyCell.textContent = key;
+                    
+                    const valueCell = document.createElement('td');
+                    valueCell.textContent = value;
+                    
+                    const deleteCell = document.createElement('td');
+                    const deleteSpan = document.createElement('span');
+                    deleteSpan.textContent = 'X';
+                    deleteSpan.className = 'delete-btn';
+                    deleteSpan.onclick = function() {
+                        deleteItem(key);
+                    };
+                    
+                    deleteCell.appendChild(deleteSpan);
+                    row.appendChild(keyCell);
+                    row.appendChild(valueCell);
+                    row.appendChild(deleteCell);
+                    
+                    tbody.appendChild(row);
+                }
+            }
+        }
+        
+        // Вспомогательная функция для получения данных из хранилища
+        function getStorageData() {
+            const data = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const value = localStorage.getItem(key);
+                data[key] = value;
+            }
+            return data;
+        }
+        
+        // ЗАДАНИЕ 2: Функция getStorage
+        function getStorage() {
+            // currentStorage будет содержать все данные из localStorage
+            const currentStorage = getStorageData();
+            updateTable();
+            return currentStorage;
+        }
+        
+        // ЗАДАНИЕ 3: Функция saveItem
+        function saveItem() {
+            const keyInput = document.getElementById('keyInput');
+            const valueInput = document.getElementById('valueInput');
+            
+            const key = keyInput.value.trim();
+            const value = valueInput.value.trim();
+            
+            if (!key) {
+                alert('Пожалуйста, введите ключ');
+                return;
+            }
+            
+            // Добавляем новую запись в хранилище
+            localStorage.setItem(key, value);
+            
+            // Очищаем поля ввода
+            keyInput.value = '';
+            valueInput.value = '';
+            
+            // Обновляем таблицу
+            updateTable();
+        }
+        
+        // ЗАДАНИЕ 4: Функция clearStorage
+        function clearStorage() {
+            const isConfirmed = confirm("Вы уверены, что хотите полностью очистить локальное хранилище?");
+            
+            if (isConfirmed) {
+                localStorage.clear();
+                updateTable();
+                alert('Хранилище очищено');
+            }
+        }
+        
+        // Функция для удаления отдельной записи
+        function deleteItem(key) {
+            const isConfirmed = confirm(`Вы уверены, что хотите удалить запись с ключом "${key}"?`);
+            
+            if (isConfirmed) {
+                localStorage.removeItem(key);
+                updateTable();
+            }
+        }
+        
+        // Добавляем обработчик события onload
+        window.onload = updateTable;
+    </script>
+</body>
+</html>
